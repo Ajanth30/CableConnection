@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("collector")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  payments Payment[]
+}
+
+model Customer {
+  id              String   @id @default(cuid())
+  name            String
+  address         String   @default("")
+  telephone       String   @default("")
+  houseNumber     String   @default("")
+  cardNumber      String   @default("") @unique
+  agreementNumber String   @default("") @unique
+  area            String   @default("")
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  subscriptions Subscription[]
+}
+
+model Package {
+  id           String   @id @default(cuid())
+  name         String
+  description  String   @default("")
+  monthlyRental Float
+  channels     Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  subscriptions Subscription[]
+}
+
+model Subscription {
+  id         String   @id @default(cuid())
+  customerId String
+  packageId  String
+  startDate  DateTime @default(now())
+  endDate    DateTime?
+  status     String   @default("active") // active, suspended, cancelled
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  package  Package  @relation(fields: [packageId], references: [id])
+  payments Payment[]
+
+  @@index([customerId])
+  @@index([packageId])
+}
+
+model Payment {
+  id             String   @id @default(cuid())
+  subscriptionId String
+  amount         Float
+  referenceNo    String   @default("")
+  chequeNo       String   @default("")
+  paymentMethod  String   @default("cash") // cash, cheque, card
+  paidAt         DateTime @default(now())
+  collectedBy    String?
+  createdAt      DateTime @default(now())
+
+  subscription Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  collector    User?        @relation(fields: [collectedBy], references: [id])
+
+  @@index([subscriptionId])
+  @@index([collectedBy])
+}
