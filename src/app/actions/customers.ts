@@ -1,9 +1,22 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
+import { getServerSession } from "next-auth";
+import { authOptions, hasPrivilege } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 
+async function requirePrivilege(privilege: "customers" | "payments") {
+  const session = await getServerSession(authOptions);
+  if (!session) throw new Error("Unauthorized");
+  if (!hasPrivilege(session.user.privileges, privilege)) {
+    throw new Error("Access denied: insufficient privileges");
+  }
+  return session;
+}
+
 export async function getCustomers(search?: string, searchBy?: string) {
+  await requirePrivilege("customers");
+
   const where: any = {};
 
   if (search && searchBy) {
@@ -54,6 +67,7 @@ export async function createCustomer(data: {
   agreementNumber: string;
   area: string;
 }) {
+  await requirePrivilege("customers");
   const customer = await prisma.customer.create({ data });
   revalidatePath("/dashboard/customers");
   revalidatePath("/dashboard");
@@ -73,6 +87,7 @@ export async function updateCustomer(
     isActive: boolean;
   }
 ) {
+  await requirePrivilege("customers");
   const customer = await prisma.customer.update({ where: { id }, data });
   revalidatePath("/dashboard/customers");
   revalidatePath("/dashboard");
@@ -80,12 +95,14 @@ export async function updateCustomer(
 }
 
 export async function deleteCustomer(id: string) {
+  await requirePrivilege("customers");
   await prisma.customer.delete({ where: { id } });
   revalidatePath("/dashboard/customers");
   revalidatePath("/dashboard");
 }
 
 export async function getCustomerById(id: string) {
+  await requirePrivilege("customers");
   return prisma.customer.findUnique({
     where: { id },
     include: {

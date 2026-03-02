@@ -1,9 +1,22 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
+import { getServerSession } from "next-auth";
+import { authOptions, hasPrivilege } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 
+async function requirePrivilege() {
+  const session = await getServerSession(authOptions);
+  if (!session) throw new Error("Unauthorized");
+  if (!hasPrivilege(session.user.privileges, "payments")) {
+    throw new Error("Access denied: insufficient privileges");
+  }
+  return session;
+}
+
 export async function getPayments(search?: string) {
+  const session = await requirePrivilege();
+
   const where: any = {};
   if (search) {
     where.OR = [
@@ -33,13 +46,22 @@ export async function createPayment(data: {
   paymentMethod: string;
   collectedBy?: string;
 }) {
-  const payment = await prisma.payment.create({ data });
+  const session = await requirePrivilege();
+
+  const payment = await prisma.payment.create({
+    data: {
+      ...data,
+      collectedBy: data.collectedBy || session.user.id,
+    },
+  });
   revalidatePath("/dashboard/payments");
   revalidatePath("/dashboard");
   return payment;
 }
 
 export async function getSubscriptionsForPayment(search?: string) {
+  await requirePrivilege();
+
   const where: any = { status: "active" };
   if (search) {
     where.OR = [
@@ -64,6 +86,8 @@ export async function getSubscriptionsForPayment(search?: string) {
 }
 
 export async function getPaymentSummary() {
+  await requirePrivilege();
+
   const now = new Date();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
   const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);

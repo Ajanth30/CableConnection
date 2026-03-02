@@ -124,13 +124,13 @@ export default function PackagesPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Packages</h1>
-          <p className="text-muted-foreground mt-1">Manage cable TV packages and plans</p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Packages</h1>
+          <p className="text-muted-foreground mt-1 text-sm">Manage cable TV packages and plans</p>
         </div>
-        <Button onClick={handleCreate} className="gap-2">
+        <Button onClick={handleCreate} className="gap-2 w-full sm:w-auto">
           <Plus className="w-4 h-4" /> Add Package
         </Button>
       </div>
@@ -147,34 +147,36 @@ export default function PackagesPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           {packages.map((pkg) => (
             <Card key={pkg.id} className="hover:shadow-md transition-shadow">
-              <CardContent className="p-6">
-                <div className="flex items-start justify-between mb-4">
-                  <div className="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center">
-                    <Tv className="w-6 h-6 text-blue-600" />
+              <CardContent className="p-4 sm:p-6">
+                <div className="flex items-start justify-between mb-3 sm:mb-4">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-50 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <Tv className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
                   </div>
                   <Badge variant={pkg.isActive ? "success" : "destructive"}>
                     {pkg.isActive ? "Active" : "Inactive"}
                   </Badge>
                 </div>
-                <h3 className="font-bold text-lg mb-1">{pkg.name}</h3>
-                <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
+                <h3 className="font-bold text-base sm:text-lg mb-1">{pkg.name}</h3>
+                <p className="text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4 line-clamp-2">
                   {pkg.description || "No description"}
                 </p>
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center justify-between mb-3 sm:mb-4">
                   <div>
-                    <p className="text-2xl font-bold text-blue-600">{formatCurrency(pkg.monthlyRental)}</p>
+                    <p className="text-xl sm:text-2xl font-bold text-blue-600">
+                      {formatCurrency(pkg.monthlyRental)}
+                    </p>
                     <p className="text-xs text-muted-foreground">per month</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-lg font-semibold">{pkg.channels}</p>
+                    <p className="text-base sm:text-lg font-semibold">{pkg.channels}</p>
                     <p className="text-xs text-muted-foreground">channels</p>
                   </div>
                 </div>
-                <div className="flex items-center justify-between pt-4 border-t">
-                  <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                <div className="flex items-center justify-between pt-3 sm:pt-4 border-t">
+                  <div className="flex items-center gap-1 text-xs sm:text-sm text-muted-foreground">
                     <Users className="w-4 h-4" />
                     {pkg._count.subscriptions} subscribers
                   </div>
@@ -199,7 +201,7 @@ export default function PackagesPage() {
       )}
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{selectedPkg ? "Edit Package" : "Add New Package"}</DialogTitle>
             <DialogDescription>
@@ -215,7 +217,7 @@ export default function PackagesPage() {
               <Label>Description</Label>
               <Input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Package description" />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Monthly Rental *</Label>
                 <Input
@@ -237,9 +239,11 @@ export default function PackagesPage() {
               </div>
             </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
-            <Button onClick={handleSave} disabled={isPending}>
+          <DialogFooter className="flex-col sm:flex-row gap-2">
+            <Button variant="outline" onClick={() => setDialogOpen(false)} className="w-full sm:w-auto">
+              Cancel
+            </Button>
+            <Button onClick={handleSave} disabled={isPending} className="w-full sm:w-auto">
               {isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
               {selectedPkg ? "Update" : "Create"}
             </Button>
@@ -255,9 +259,11 @@ export default function PackagesPage() {
               Are you sure you want to delete &quot;{selectedPkg?.name}&quot;? This cannot be undone.
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleteDialogOpen(false)}>Cancel</Button>
-            <Button variant="destructive" onClick={confirmDelete} disabled={isPending}>
+          <DialogFooter className="flex-col sm:flex-row gap-2">
+            <Button variant="outline" onClick={() => setDeleteDialogOpen(false)} className="w-full sm:w-auto">
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={confirmDelete} disabled={isPending} className="w-full sm:w-auto">
               {isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
               Delete
             </Button>

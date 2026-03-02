@@ -118,20 +118,20 @@ export default function SubscriptionsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Subscriptions</h1>
-          <p className="text-muted-foreground mt-1">Manage customer subscriptions</p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Subscriptions</h1>
+          <p className="text-muted-foreground mt-1 text-sm">Manage customer subscriptions</p>
         </div>
-        <Button onClick={openCreate} className="gap-2">
+        <Button onClick={openCreate} className="gap-2 w-full sm:w-auto">
           <Plus className="w-4 h-4" /> New Subscription
         </Button>
       </div>
 
       <Card>
-        <CardContent className="p-4">
-          <div className="flex gap-3">
+        <CardContent className="p-3 sm:p-4">
+          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
             <Input
               placeholder="Search by customer name or agreement #..."
               value={search}
@@ -139,7 +139,7 @@ export default function SubscriptionsPage() {
               onKeyDown={(e) => e.key === "Enter" && load()}
               className="flex-1"
             />
-            <Button onClick={load} variant="secondary" className="gap-2">
+            <Button onClick={load} variant="secondary" className="gap-2 w-full sm:w-auto">
               <Search className="w-4 h-4" /> Search
             </Button>
           </div>
@@ -158,89 +158,131 @@ export default function SubscriptionsPage() {
               <p className="text-muted-foreground">No subscriptions found</p>
             </div>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Customer</TableHead>
-                  <TableHead>Package</TableHead>
-                  <TableHead className="hidden md:table-cell">Monthly</TableHead>
-                  <TableHead className="hidden md:table-cell">Start Date</TableHead>
-                  <TableHead className="hidden lg:table-cell">Last Payment</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+            <>
+              {/* Desktop table */}
+              <div className="hidden md:block overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Customer</TableHead>
+                      <TableHead>Package</TableHead>
+                      <TableHead>Monthly</TableHead>
+                      <TableHead className="hidden lg:table-cell">Start Date</TableHead>
+                      <TableHead className="hidden lg:table-cell">Last Payment</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {subscriptions.map((sub) => (
+                      <TableRow key={sub.id}>
+                        <TableCell>
+                          <div>
+                            <p className="font-medium">{sub.customer.name}</p>
+                            <p className="text-xs text-muted-foreground font-mono">{sub.customer.agreementNumber}</p>
+                          </div>
+                        </TableCell>
+                        <TableCell>{sub.package.name}</TableCell>
+                        <TableCell>{formatCurrency(sub.package.monthlyRental)}</TableCell>
+                        <TableCell className="hidden lg:table-cell">{formatDate(sub.startDate)}</TableCell>
+                        <TableCell className="hidden lg:table-cell">
+                          {sub.payments[0] ? (
+                            <span className="text-sm">
+                              {formatCurrency(sub.payments[0].amount)} on {formatDate(sub.payments[0].paidAt)}
+                            </span>
+                          ) : (
+                            <span className="text-sm text-muted-foreground">No payment</span>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={statusColor(sub.status)}>{sub.status}</Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex justify-end gap-1">
+                            {sub.status === "active" && (
+                              <Button variant="ghost" size="icon" className="h-8 w-8 text-yellow-600"
+                                onClick={() => handleStatusChange(sub.id, "suspended")} title="Suspend">
+                                <Pause className="w-4 h-4" />
+                              </Button>
+                            )}
+                            {sub.status === "suspended" && (
+                              <Button variant="ghost" size="icon" className="h-8 w-8 text-green-600"
+                                onClick={() => handleStatusChange(sub.id, "active")} title="Activate">
+                                <Play className="w-4 h-4" />
+                              </Button>
+                            )}
+                            {sub.status !== "cancelled" && (
+                              <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500"
+                                onClick={() => handleStatusChange(sub.id, "cancelled")} title="Cancel">
+                                <XCircle className="w-4 h-4" />
+                              </Button>
+                            )}
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+
+              {/* Mobile card list */}
+              <div className="md:hidden divide-y">
                 {subscriptions.map((sub) => (
-                  <TableRow key={sub.id}>
-                    <TableCell>
-                      <div>
-                        <p className="font-medium">{sub.customer.name}</p>
-                        <p className="text-xs text-muted-foreground font-mono">{sub.customer.agreementNumber}</p>
+                  <div key={sub.id} className="p-3 sm:p-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-medium text-sm">{sub.customer.name}</p>
+                        <p className="text-xs text-muted-foreground font-mono">
+                          {sub.customer.agreementNumber}
+                        </p>
                       </div>
-                    </TableCell>
-                    <TableCell>{sub.package.name}</TableCell>
-                    <TableCell className="hidden md:table-cell">{formatCurrency(sub.package.monthlyRental)}</TableCell>
-                    <TableCell className="hidden md:table-cell">{formatDate(sub.startDate)}</TableCell>
-                    <TableCell className="hidden lg:table-cell">
-                      {sub.payments[0] ? (
-                        <span className="text-sm">
-                          {formatCurrency(sub.payments[0].amount)} on {formatDate(sub.payments[0].paidAt)}
-                        </span>
-                      ) : (
-                        <span className="text-sm text-muted-foreground">No payment</span>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={statusColor(sub.status)}>{sub.status}</Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-1">
+                      <Badge variant={statusColor(sub.status)} className="flex-shrink-0">
+                        {sub.status}
+                      </Badge>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between">
+                      <div>
+                        <p className="text-sm">{sub.package.name}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {formatCurrency(sub.package.monthlyRental)}/mo
+                        </p>
+                      </div>
+                      <div className="flex gap-1">
                         {sub.status === "active" && (
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-yellow-600"
-                            onClick={() => handleStatusChange(sub.id, "suspended")}
-                            title="Suspend"
-                          >
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-yellow-600"
+                            onClick={() => handleStatusChange(sub.id, "suspended")}>
                             <Pause className="w-4 h-4" />
                           </Button>
                         )}
                         {sub.status === "suspended" && (
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-green-600"
-                            onClick={() => handleStatusChange(sub.id, "active")}
-                            title="Activate"
-                          >
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-green-600"
+                            onClick={() => handleStatusChange(sub.id, "active")}>
                             <Play className="w-4 h-4" />
                           </Button>
                         )}
                         {sub.status !== "cancelled" && (
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-red-500"
-                            onClick={() => handleStatusChange(sub.id, "cancelled")}
-                            title="Cancel"
-                          >
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-red-500"
+                            onClick={() => handleStatusChange(sub.id, "cancelled")}>
                             <XCircle className="w-4 h-4" />
                           </Button>
                         )}
                       </div>
-                    </TableCell>
-                  </TableRow>
+                    </div>
+                    {sub.payments[0] && (
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Last paid: {formatCurrency(sub.payments[0].amount)} on {formatDate(sub.payments[0].paidAt)}
+                      </p>
+                    )}
+                  </div>
                 ))}
-              </TableBody>
-            </Table>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>New Subscription</DialogTitle>
             <DialogDescription>Assign a package to a customer</DialogDescription>
@@ -285,9 +327,11 @@ export default function SubscriptionsPage() {
               />
             </div>
           </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
-            <Button onClick={handleSave} disabled={isPending}>
+          <DialogFooter className="flex-col sm:flex-row gap-2">
+            <Button variant="outline" onClick={() => setDialogOpen(false)} className="w-full sm:w-auto">
+              Cancel
+            </Button>
+            <Button onClick={handleSave} disabled={isPending} className="w-full sm:w-auto">
               {isPending && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
               Create Subscription
             </Button>

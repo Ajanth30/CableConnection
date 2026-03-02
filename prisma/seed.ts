@@ -6,7 +6,6 @@ const prisma = new PrismaClient();
 async function main() {
   console.log("Seeding database...");
 
-  // Create admin user
   const hashedPassword = await bcrypt.hash("admin123", 10);
   const admin = await prisma.user.upsert({
     where: { email: "admin@cablevision.com" },
@@ -16,10 +15,10 @@ async function main() {
       email: "admin@cablevision.com",
       password: hashedPassword,
       role: "admin",
+      privileges: "all",
     },
   });
 
-  // Create collector user
   const collectorPass = await bcrypt.hash("collector123", 10);
   const collector = await prisma.user.upsert({
     where: { email: "collector@cablevision.com" },
@@ -29,10 +28,10 @@ async function main() {
       email: "collector@cablevision.com",
       password: collectorPass,
       role: "collector",
+      privileges: "payments",
     },
   });
 
-  // Create packages
   const packages = await Promise.all([
     prisma.package.create({
       data: {
@@ -68,7 +67,6 @@ async function main() {
     }),
   ]);
 
-  // Create customers
   const customers = await Promise.all([
     prisma.customer.create({
       data: {
@@ -182,7 +180,6 @@ async function main() {
     }),
   ]);
 
-  // Create subscriptions
   const subs = await Promise.all([
     prisma.subscription.create({
       data: { customerId: customers[0].id, packageId: packages[2].id, startDate: new Date("2024-01-15") },
@@ -221,7 +218,6 @@ async function main() {
     }),
   ]);
 
-  // Create some payments
   const paymentDates = [
     new Date("2026-01-15"),
     new Date("2026-01-20"),
